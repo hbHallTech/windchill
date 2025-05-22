@@ -1,0 +1,111 @@
+# Configuration Guide: SetPremierDateOIR for Windchill 13.0.2
+
+This document outlines the steps to compile, package, deploy, and configure the custom Object Initialization Rule (OIR) `com.example.SetPremierDateOIR.java` in a Windchill 13.0.2 environment. This OIR is designed to set a "PREMIER_DATE" string attribute (IBA) on new CAD Documents (or other specified types) upon their creation, using the object's creation date formatted as "dd/MM/yyyy".
+
+## Prerequisites:
+*   Windchill 13.0.2 environment with administrative access.
+*   The `SetPremierDateOIR.java` file (located in `com/example/SetPremierDateOIR.java` within your development structure).
+*   Access to the Windchill shell or a development environment with Windchill libraries.
+*   Familiarity with Windchill's Type and Attribute Management utility.
+
+## Steps:
+
+### 1. Compilation
+The Java class needs to be compiled against Windchill's libraries.
+
+*   **Classpath Setup**:
+    *   Ensure your Java compiler's classpath includes necessary Windchill JAR files. These are typically found in `<Windchill_Home>/codebase` and `<Windchill_Home>/lib`.
+    *   A common way to achieve this is by using a Windchill shell (e.g., `windchill shell`) which often sets up the environment, or by referencing these JARs in your IDE's build path.
+    *   Key JARs would include `core.jar`, `corecomponents.jar`, `arbortext.jar` (if dealing with `EPMDocument` or related types that might be implicitly loaded), and others containing classes like `wt.doc.WTDocument`, `wt.fc.Persistable`, `wt.rule.init.StandardInitRuleAlgorithm`, `wt.util.WTException`, `wt.vc.Mastered`, `wt.iba.value.IBAValueUtility`.
+*   **Compilation Command (Example)**:
+    Navigate to the root directory of your package structure (i.e., the directory containing the `com` folder).
+    ```bash
+    # Example assumes <Windchill_Home>/codebase and <Windchill_Home>/lib are correctly referenced
+    # or you are in a Windchill shell environment.
+    # Adjust path to javac and Windchill libraries as per your environment.
+    javac -cp "<Windchill_Home>/codebase/*:<Windchill_Home>/lib/*:." com/example/SetPremierDateOIR.java
+    ```
+    *   Replace `<Windchill_Home>` with the actual path to your Windchill installation.
+    *   The exact classpath might need adjustment based on your specific setup and the classes imported by `SetPremierDateOIR.java`. Using Ant or Maven with Windchill build tools is a more robust approach for complex customizations.
+*   **Output**: This will create `SetPremierDateOIR.class` inside the `com/example/` directory structure.
+
+### 2. Packaging
+Package the compiled class into a JAR file.
+
+*   **JAR Creation Command (Example)**:
+    Navigate to the root directory of your package structure (where the `com` folder is).
+    ```bash
+    jar cvf SetPremierDateOIR.jar com/example/SetPremierDateOIR.class
+    ```
+    This command creates a JAR file named `SetPremierDateOIR.jar` containing the compiled class with its package structure.
+*   **Output**: `SetPremierDateOIR.jar`
+
+### 3. Deployment
+Place the JAR file into a directory where Windchill's classloader can find it.
+
+*   **Recommended Location**:
+    Place the `SetPremierDateOIR.jar` file in `<Windchill_Home>/codebase/ext/` or a subdirectory within it (e.g., `<Windchill_Home>/codebase/ext/customOIRs/`).
+    Placing customizations in `codebase/ext/` helps keep them separate from out-of-the-box Windchill files.
+*   **Permissions**: Ensure the file has appropriate read permissions for the user running the Windchill Method Servers.
+
+### 4. IBA Definition (PREMIER_DATE)
+The OIR attempts to set an Instance-Based Attribute (IBA) named "PREMIER_DATE". This IBA must exist in Windchill and be associated with the object types you want the OIR to affect.
+
+*   **Navigate to Type and Attribute Management**:
+    *   Go to `Site > Utilities > Type and Attribute Management`.
+    *   (Or `Organization > Utilities > Type and Attribute Management` if specific to an organization).
+*   **Define the IBA**:
+    *   If "PREMIER_DATE" does not exist:
+        *   Under "Manage Attributes" (or similar section), create a new attribute definition.
+        *   **Name**: `PREMIER_DATE` (Ensure the name matches exactly what's in the OIR: `PREMIER_DATE_IBA_NAME = "PREMIER_DATE"`).
+        *   **Data Type**: `String`. The OIR formats the date as a string.
+        *   Provide a display name (e.g., "Premier Date").
+        *   Set other properties as needed (e.g., description, constraints).
+*   **Associate IBA with Object Type**:
+    *   Find the object type you want this OIR to apply to (e.g., `EPM Document`, `WTDocument`, or a custom subtype).
+    *   Edit the type and add "PREMIER_DATE" to its list of attributes.
+    *   Publish the type changes if necessary.
+
+### 5. OIR Registration
+Register the compiled Java class as an OIR for the desired object type and event.
+
+*   **Navigate to Type and Attribute Management**:
+    *   Go to `Site > Utilities > Type and Attribute Management`.
+*   **Select the Object Type**:
+    *   Find and select the specific CAD Document type (e.g., `EPM Document`, or a subtype of `WTDocument` you are targeting). Choose "Edit" or "Manage" for that type.
+*   **Find Initialization Rules**:
+    *   Within the type's management interface, look for a section related to "Rules", "Business Rules", or "Initialization Rules".
+    *   Select the relevant event for object initialization. This is commonly named:
+        *   `Initialize New Object`
+        *   `Post Create` (less common for OIRs that modify the object *before* first save, but possible)
+        *   `Store` (if you want it to apply on every save, but the OIR is designed for initialization)
+        *   The OIR uses `StandardInitRuleAlgorithm`, which is typically for initialization events that occur before the object is persisted for the first time.
+*   **Add New Rule Action**:
+    *   Add a new rule or action to the chosen event.
+*   **Specify Rule Algorithm/Action**:
+    *   When prompted for the rule's action or algorithm, you need to specify the fully qualified class name of your OIR.
+    *   **Class Name**: `com.example.SetPremierDateOIR`
+    *   There might be a field labeled "Action", "Class Name", or "Algorithm".
+*   **Parameters**:
+    *   This specific OIR (`SetPremierDateOIR`) does not require any explicit parameters to be configured in the rule definition itself, as it derives its values (like the creation date) from the object context passed to it.
+*   **Order of Execution (If Applicable)**:
+    *   If there are multiple rules for the same event, ensure the order of execution is appropriate.
+*   **Apply/Save Changes**: Save the rule configuration.
+
+### 6. Server Restart / Cache Reset
+For Windchill to recognize new Java classes and configuration changes, a server restart or cache reset is often necessary.
+
+*   **Method Server Restart**:
+    *   A full restart of the Windchill Method Servers is the most reliable way to ensure the new JAR and OIR configuration are loaded.
+*   **Cache Reset (Alternative/Partial)**:
+    *   Windchill has various caching mechanisms. While a full restart is recommended for new code deployment, certain administrative changes might sometimes be picked up via targeted cache resets (e.g., "Clear Business Rule Cache" or "Reload Business Rules" if such options exist in your version's utilities/JMX console). However, for new Java classes, a restart is generally safer.
+    *   Consult Windchill documentation for specific cache management utilities if you want to avoid a full restart, but be prepared that it might not be sufficient.
+
+## Testing:
+After completing these steps:
+1.  Log into Windchill.
+2.  Create a new object of the type for which the OIR was configured (e.g., a new CAD Document).
+3.  Check the object's details page or attributes tab to see if the "PREMIER_DATE" attribute has been populated with the correctly formatted creation date.
+4.  Check the Method Server logs for any output or errors from `SetPremierDateOIR` (e.g., messages starting with "SetPremierDateOIR:").
+
+This guide provides a comprehensive outline. Specific UI labels and navigation paths in Type and Attribute Management might have minor variations based on your exact Windchill 13.0.2 patch level and customizations.

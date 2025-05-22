@@ -1,0 +1,104 @@
+# Test Plan: SetPremierDateOIR for Windchill
+
+## 1. Objective
+To verify that the `SetPremierDateOIR` Object Initialization Rule correctly populates the "PREMIER_DATE" Instance-Based Attribute (IBA) on new CAD Documents (or the specific Windchill object type it is configured for) with the object's creation date, formatted as "dd/MM/yyyy".
+
+## 2. Prerequisites
+Before executing this test plan, ensure the following conditions are met:
+
+*   **OIR Deployment**:
+    *   The `com.example.SetPremierDateOIR` Java class has been successfully compiled.
+    *   The resulting JAR file (e.g., `SetPremierDateOIR.jar`) has been deployed to the appropriate Windchill directory (e.g., `<Windchill_Home>/codebase/ext/`).
+*   **IBA Configuration**:
+    *   An Instance-Based Attribute (IBA) with the exact internal name "PREMIER_DATE" has been defined in Windchill's Type and Attribute Management.
+    *   The data type for the "PREMIER_DATE" IBA is set to "String".
+    *   The "PREMIER_DATE" IBA has been associated with the target object type (e.g., the specific CAD Document type being tested).
+*   **OIR Registration**:
+    *   The `com.example.SetPremierDateOIR` class has been registered as an Object Initialization Rule for the target object type.
+    *   The OIR is configured to trigger on the appropriate initialization event (e.g., "Initialize New Object" or a similar pre-creation event).
+*   **Server Restart**:
+    *   The Windchill Method Servers have been restarted after the deployment and registration of the OIR to ensure all changes are loaded.
+*   **User Access**:
+    *   The tester has the necessary permissions in Windchill to create the target object type (e.g., CAD Document) and view its attributes.
+
+## 3. Test Cases
+
+### Test Case 3.1: Verify PREMIER_DATE population on new CAD Document creation
+
+*   **Test Steps**:
+    1.  Log in to Windchill using credentials with appropriate access.
+    2.  Navigate to a Product, Library, or any other Windchill context where the target CAD Document type can be created.
+    3.  Initiate the creation of a new CAD Document (or the specific object type the OIR is configured for).
+    4.  Fill in all mandatory attributes required for the creation of the object (e.g., Name, Number, File Upload if applicable).
+    5.  Complete the object creation process and save the new CAD Document.
+    6.  Once the object is created, navigate to its details/information page.
+    7.  Locate the "Attributes" tab or the section where IBAs are displayed for the object.
+    8.  Find the "PREMIER_DATE" attribute.
+
+*   **Expected Results**:
+    1.  The "PREMIER_DATE" IBA field is visible on the object's details page.
+    2.  The "PREMIER_DATE" IBA is populated with a date value.
+    3.  The date value displayed in the "PREMIER_DATE" IBA corresponds to the actual creation date of the CAD Document.
+        *   *Verification Note*: This can be cross-checked with the system's creation timestamp if available on the object's properties, or by knowing the current date if the object was just created.
+    4.  The date format in the "PREMIER_DATE" IBA is "dd/MM/yyyy" (e.g., if the object was created on July 26, 2024, the value should be "26/07/2024").
+
+## 4. Troubleshooting
+
+If the Expected Results are not met, consider the following:
+
+*   **"PREMIER_DATE" IBA is not populated or not visible**:
+    1.  **OIR Registration**:
+        *   Verify in `Type and Attribute Management` that the `com.example.SetPremierDateOIR` is correctly registered for the specific object type and the "Initialize New Object" (or equivalent) event.
+        *   Check for typos in the fully qualified class name: `com.example.SetPremierDateOIR`.
+    2.  **IBA Association**: Confirm that the "PREMIER_DATE" IBA is indeed associated with the object type in `Type and Attribute Management`.
+    3.  **IBA Definition**: Ensure the IBA internal name is exactly "PREMIER_DATE" and its data type is "String".
+    4.  **Windchill Method Server Logs**:
+        *   Access the Windchill Method Server logs (typically found in `<Windchill_Home>/logs/`).
+        *   Look for any error messages or stack traces related to `com.example.SetPremierDateOIR` or `SetPremierDateOIR`. The OIR includes `System.out.println` and `System.err.println` statements that should appear in the logs, which can indicate if the OIR was invoked or if it encountered an error.
+        *   Search for "SetPremierDateOIR:" to find log entries from this class.
+    5.  **Class Deployment**: Ensure the JAR file containing `SetPremierDateOIR.class` is correctly placed in `<Windchill_Home>/codebase/ext/` and that Windchill was restarted.
+    6.  **Conflicting Rules**: Check if other OIRs or business rules on the same object type and event might be interfering or failing before `SetPremierDateOIR` executes.
+
+*   **"PREMIER_DATE" IBA is populated, but the date is incorrect (not creation date)**:
+    1.  **OIR Logic**: Review the `execute` method in `SetPremierDateOIR.java`. Specifically, check the logic for retrieving the creation timestamp:
+        ```java
+        // Timestamp createTimestamp = null;
+        // if (doc instanceof wt.vc.Versioned) {
+        //      Mastered master = doc.getMaster();
+        //      if (master != null) {
+        //         createTimestamp = master.getCreateTimestamp();
+        //      }
+        // }
+        // if (createTimestamp == null) { ... fallback logic ... }
+        ```
+        Ensure this logic correctly captures the intended creation date. The fallback to current time might be invoked if `doc.getMaster().getCreateTimestamp()` returns null.
+    2.  **Windchill Method Server Logs**: Check logs for messages like "Could not retrieve master's create timestamp. Using current time as fallback."
+
+*   **"PREMIER_DATE" IBA is populated, but the date format is incorrect (not "dd/MM/yyyy")**:
+    1.  **OIR Code**: Verify the `SimpleDateFormat` pattern in `SetPremierDateOIR.java`:
+        ```java
+        // private static final String DATE_FORMAT = "dd/MM/yyyy";
+        // SimpleDateFormat sdf = new SimpleDateFormat(DATE_FORMAT);
+        // formattedDate = sdf.format(createTimestamp);
+        ```
+        Ensure `DATE_FORMAT` constant is correctly set to "dd/MM/yyyy".
+    2.  **Locale Issues (Unlikely for fixed format)**: While `SimpleDateFormat` can be locale-sensitive, specifying a direct pattern like "dd/MM/yyyy" usually overrides locale-specific formats for that instance. However, if issues persist, this could be a remote area to investigate.
+
+*   **General Errors during Object Creation**:
+    1.  **Windchill Method Server Logs**: If object creation itself fails or throws a general error, the logs are critical. The error might originate from the OIR, and the stack trace will help pinpoint the issue (e.g., a `NullPointerException` or `WTException` thrown by the OIR).
+
+By following these test steps and troubleshooting guidelines, the functionality of the `SetPremierDateOIR` can be thoroughly validated.The test plan `SetPremierDateOIR_Test_Plan.txt` has been created.
+
+The plan includes:
+1.  **Objective**: Stated as verifying the "PREMIER_DATE" IBA is correctly populated with the creation date in "dd/MM/yyyy" format.
+2.  **Prerequisites**: Detailed list including OIR deployment, IBA configuration (name "PREMIER_DATE", type String, association), OIR registration, server restart, and user access.
+3.  **Test Cases**:
+    *   **Test Case 3.1**: Specifically for verifying "PREMIER_DATE" population on new CAD Document creation. This includes detailed steps from logging in, creating the object, to locating the IBA.
+4.  **Expected Results**: Clearly defined expectations for the "PREMIER_DATE" IBA: visibility, population, correct date value, and correct "dd/MM/yyyy" format.
+5.  **Troubleshooting**: A comprehensive section covering potential issues:
+    *   IBA not populated/visible (checking OIR registration, IBA association/definition, logs, class deployment, conflicting rules).
+    *   Incorrect date value (checking OIR logic for timestamp retrieval).
+    *   Incorrect date format (checking `SimpleDateFormat` pattern in the code).
+    *   General errors during object creation (emphasizing log review).
+
+This test plan should provide a solid framework for testing the `SetPremierDateOIR` in a Windchill environment.
