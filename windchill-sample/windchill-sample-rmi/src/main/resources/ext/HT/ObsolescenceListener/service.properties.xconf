@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE Configuration SYSTEM "xconf.dtd">
+<!--
+    Configuration xconf pour le listener d'obsolescence HT.
+
+    Ce fichier enregistre le listener sur les événements de changement d'état
+    du lifecycle pour les types WTPart, WTDocument et EPMDocument.
+
+    Installation:
+    1. Copier ce fichier dans ${WT_HOME}/codebase/ext/HT/ObsolescenceListener/
+    2. Exécuter: xconfmanager -p
+
+    @author HT
+    @version 1.0
+-->
+<Configuration targetFile="codebase/service.properties">
+
+    <!-- Enregistrement du listener sur l'événement STATE_CHANGE pour WTPart -->
+    <Service name="wt.services.applicationcontext.ACServiceEventListenerFactory">
+        <Option serviceClass="ext.HT.ObsolescenceListener.ObsolescenceListener"
+                cardinality="singleton"
+                requestor="null"
+                targetMethod="addServiceEventListener"
+                selector="wt.lifecycle.LifeCycleServiceEvent/wt.part.WTPart/STATE_CHANGE"/>
+    </Service>
+
+    <!-- Enregistrement du listener sur l'événement STATE_CHANGE pour WTDocument -->
+    <Service name="wt.services.applicationcontext.ACServiceEventListenerFactory">
+        <Option serviceClass="ext.HT.ObsolescenceListener.ObsolescenceListener"
+                cardinality="singleton"
+                requestor="null"
+                targetMethod="addServiceEventListener"
+                selector="wt.lifecycle.LifeCycleServiceEvent/wt.doc.WTDocument/STATE_CHANGE"/>
+    </Service>
+
+    <!-- Enregistrement du listener sur l'événement STATE_CHANGE pour EPMDocument -->
+    <Service name="wt.services.applicationcontext.ACServiceEventListenerFactory">
+        <Option serviceClass="ext.HT.ObsolescenceListener.ObsolescenceListener"
+                cardinality="singleton"
+                requestor="null"
+                targetMethod="addServiceEventListener"
+                selector="wt.lifecycle.LifeCycleServiceEvent/wt.epm.EPMDocument/STATE_CHANGE"/>
+    </Service>
+
+</Configuration>

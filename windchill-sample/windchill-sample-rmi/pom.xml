@@ -12,27 +12,37 @@
 		<wt.home>${env.WT_HOME}</wt.home>
 		<java.home>${env.JAVA_HOME}</java.home>
 		<ant.home>${env.ANT_HOME}</ant.home>
+		<windchill.version>13.0.2</windchill.version>
+		<java.version>11</java.version>
+		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 	</properties>
 
 	<dependencies>
 
-		<!-- Windchill dependencies -->
+		<!-- Windchill dependencies (Windchill 13.0.2) -->
 		<dependency>
 			<groupId>com.ptc</groupId>
 			<artifactId>codebase</artifactId>
-			<version>10.1.40.14</version>
+			<version>${windchill.version}</version>
 			<scope>provided</scope>
 		</dependency>
 		<dependency>
 			<groupId>com.ptc</groupId>
 			<artifactId>Annotations</artifactId>
-			<version>10.1.40.14</version>
+			<version>${windchill.version}</version>
 			<scope>provided</scope>
 		</dependency>
 		<dependency>
 			<groupId>com.ptc</groupId>
 			<artifactId>ie3rdpartylibs</artifactId>
-			<version>10.1.40.14</version>
+			<version>${windchill.version}</version>
+			<scope>provided</scope>
+		</dependency>
+		<!-- Log4j for logging -->
+		<dependency>
+			<groupId>log4j</groupId>
+			<artifactId>log4j</artifactId>
+			<version>1.2.17</version>
 			<scope>provided</scope>
 		</dependency>
 
@@ -49,12 +59,13 @@
 		<plugins>
 			<plugin>
 				<artifactId>maven-compiler-plugin</artifactId>
-				<version>2.3.2</version>
+				<version>3.11.0</version>
 				<configuration>
-					<target>1.6</target>
-					<source>1.6</source>
+					<target>${java.version}</target>
+					<source>${java.version}</source>
 					<executable>${java.home}/bin/javac</executable>
-					<fork>fork</fork>
+					<fork>true</fork>
+					<encoding>${project.build.sourceEncoding}</encoding>
 				</configuration>
 			</plugin>
 			<plugin>

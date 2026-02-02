@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE PreferenceCollection SYSTEM "preference.dtd">
+<!--
+    Définition des préférences pour le listener d'obsolescence HT.
+
+    Ce fichier définit les préférences au niveau organisation pour configurer
+    le comportement du listener d'obsolescence automatique.
+
+    Chargement via LoadFromFile:
+    windchill wt.load.LoadFromFile -d ext/HT/ObsolescenceListener -f preferences-definition.xml
+
+    @author HT
+    @version 1.0
+-->
+<PreferenceCollection>
+
+    <!-- Définition du répertoire HT -->
+    <PreferenceCategory
+        name="HT"
+        displayName="HT"
+        description="Préférences personnalisées HT"
+        categoryPath="/">
+    </PreferenceCategory>
+
+    <!-- Définition du sous-répertoire Obsolescence Listener -->
+    <PreferenceCategory
+        name="Obsolescence Listener"
+        displayName="Obsolescence Listener"
+        description="Configuration du listener d'obsolescence automatique des révisions"
+        categoryPath="/HT">
+    </PreferenceCategory>
+
+    <!-- Préférence: Activate (Oui/Non) -->
+    <Preference
+        name="Activate"
+        displayName="Activer le listener"
+        description="Active ou désactive le listener d'obsolescence automatique. Valeurs: true/false, oui/non, yes/no"
+        categoryPath="/HT/Obsolescence Listener"
+        type="java.lang.String"
+        allowedLevels="ORG"
+        defaultLevel="ORG">
+        <DefaultValue>false</DefaultValue>
+        <SelectionCriteria>
+            <SelectionCriterion value="true" displayName="Oui"/>
+            <SelectionCriterion value="false" displayName="Non"/>
+        </SelectionCriteria>
+    </Preference>
+
+    <!-- Préférence: Mature States -->
+    <Preference
+        name="Mature States"
+        displayName="États matures"
+        description="Liste des états matures qui déclenchent l'archivage de la révision N-1. Séparer les états par des virgules (ex: PROTOTYPE,PRODUCTION). L'ordre doit correspondre à celui des états d'archivage."
+        categoryPath="/HT/Obsolescence Listener"
+        type="java.lang.String"
+        allowedLevels="ORG"
+        defaultLevel="ORG">
+        <DefaultValue></DefaultValue>
+    </Preference>
+
+    <!-- Préférence: Archiving States -->
+    <Preference
+        name="Archiving States"
+        displayName="États d'archivage"
+        description="Liste des états d'archivage correspondants aux états matures. Séparer les états par des virgules (ex: ARCHIVÉ,ANNULÉ). L'ordre doit correspondre à celui des états matures."
+        categoryPath="/HT/Obsolescence Listener"
+        type="java.lang.String"
+        allowedLevels="ORG"
+        defaultLevel="ORG">
+        <DefaultValue></DefaultValue>
+    </Preference>
+
+</PreferenceCollection>
