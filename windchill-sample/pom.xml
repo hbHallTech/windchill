@@ -16,6 +16,7 @@
 
 	<modules>
 		<module>windchill-sample-rmi</module>
+		<module>windchill-password-policy</module>
 	</modules>
 
 </project>
